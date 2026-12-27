@@ -1,0 +1,6 @@
+# Keep text files LF in every checkout and in the npm tarball. The skill
+# byte cap is measured in bytes, so a Windows CRLF checkout must not inflate
+# SKILL.md past 20,000 bytes.
+* text=auto eol=lf
+*.png binary
+*.tgz binary

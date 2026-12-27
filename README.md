@@ -26,8 +26,8 @@ agent preset 的作用域链都会合并这些技能。技能正文随包分发
 
 本仓库是上游 port [LayneChai/superpowers-dsh](https://github.com/LayneChai/superpowers-dsh)
 的 **fork**，发布为 npm 包 **`@chunqing286/superpowers-dsh`**（当前版本
-`0.5.0-sec.1`，基于上游 port v0.5.0；历史发布 `0.4.0-sec.1` 已废弃——能安装但不激活，
-`0.4.0-sec.2` 曾能激活但已被 `0.4.0-sec.3` 取代）。相对上游 port v0.5.0，它多了一条**安全审计维度**，
+`0.6.0-sec.1`，基于上游 port v0.6.0；历史发布 `0.4.0-sec.1` 已废弃——能安装但不激活，
+`0.4.0-sec.2` 曾能激活但已被 `0.4.0-sec.3` 取代）。相对上游 port v0.6.0，它多了一条**安全审计维度**，
 进入两条开发流程：
 
 - **`writing-plans`**：在写 `## Security Constraints` 一节之前先派发威胁建模，每份
@@ -41,7 +41,7 @@ agent preset 的作用域链都会合并这些技能。技能正文随包分发
 **安装**（Windows PowerShell，`dsh` 在 PATH 上）：
 
 ```powershell
-dsh plugin --profile web add @chunqing286/superpowers-dsh@0.5.0-sec.1
+dsh plugin --profile web add @chunqing286/superpowers-dsh@0.6.0-sec.1
 ```
 
 （把 `web` 换成你的 profile 名；桌面应用用户见下句。）
@@ -62,7 +62,7 @@ profile 里，`--profile` 可能装到别的 profile。注意：DSH 插件行 id
 这两个文件不进 npm 包，只在 GitHub 仓库里——所以上面已给出安装命令本身。
 下文各节描述的是同一个插件，其中的安装命令均已指向本 fork 的包，不再指向上游
 port 的未加作用域旧包。其中：跨机器安装**推荐 registry 规格**
-`@chunqing286/superpowers-dsh@0.5.0-sec.1`（版本锁定，可按版本复现与回滚）；
+`@chunqing286/superpowers-dsh@0.6.0-sec.1`（版本锁定，可按版本复现与回滚）；
 GitHub 形式装的是同一个 fork 的**分支头**（无版本锁）；本地文件夹 / `file:`
 形式仅开发自用、机器相关。
 
@@ -82,7 +82,7 @@ GitHub 形式装的是同一个 fork 的**分支头**（无版本锁）；本地
 
 这是 DeepSeek Harness 的**插件包**。安装后会把下面的 15 个技能注册进
 host 技能注册表，你 profile 里的每个 agent 会话都能在技能目录中看到它们，
-并可用 `skill` 工具加载。技能内容同步自上游 **obra/superpowers v7.0.2**。
+并可用 `skill` 工具加载。技能内容同步自上游 **obra/superpowers v7.1.0**。
 
 ### 最简单：一条命令
 
@@ -111,7 +111,7 @@ Agent 会自动完成安装（`dsh plugin --profile web add` → 重启 profile 
 包已发布到 npm，名为 `@chunqing286/superpowers-dsh`（国内会自动同步到 npmmirror 镜像）：
 
 ```sh
-dsh plugin --profile web add @chunqing286/superpowers-dsh@0.5.0-sec.1
+dsh plugin --profile web add @chunqing286/superpowers-dsh@0.6.0-sec.1
 ```
 
 > 必须用 `dsh plugin` 形式——直接 `npm install @chunqing286/superpowers-dsh` 只会把包当
@@ -133,8 +133,8 @@ dsh plugin --profile web add https://github.com/chunqing286/superpowers-dsh.git
 > 跑 `npm run sync`，会静默抹掉本 fork 的安全维度（见「上游同步」一节的警告）。
 
 ```sh
-# tarball（例如 npm pack 产出的 chunqing286-superpowers-dsh-0.5.0-sec.1.tgz）
-dsh plugin --profile web add C:\路径\to\chunqing286-superpowers-dsh-0.5.0-sec.1.tgz
+# tarball（例如 npm pack 产出的 chunqing286-superpowers-dsh-0.6.0-sec.1.tgz）
+dsh plugin --profile web add C:\路径\to\chunqing286-superpowers-dsh-0.6.0-sec.1.tgz
 
 # 或解压后的插件文件夹（pnpm 以链接方式安装，改完重启即生效）
 dsh plugin --profile web add C:\路径\to\superpowers-dsh
@@ -161,7 +161,7 @@ dsh --profile web --dump-config     # 必须出现 `superpowers-dsh` 行
 把 `--profile` 指向你实际运行的 profile：
 
 ```sh
-dsh plugin --profile headless add @chunqing286/superpowers-dsh@0.5.0-sec.1
+dsh plugin --profile headless add @chunqing286/superpowers-dsh@0.6.0-sec.1
 dsh --profile headless --dump-config
 ```
 
@@ -201,7 +201,7 @@ dsh plugin --profile web remove @chunqing286/superpowers-dsh
 | 已发布版本数 | 承载接口的两个包 `@deepseek-ai/dsh-skill` 与 `@deepseek-ai/dsh-app-boot` 各 **31 个已发布版本** |
 | 逐版本核对结果 | **31 / 31 全部一致**，从最早的 `0.0.1-rc.1` 到最新的 `0.2.1-alpha.1`，接口签名与语义均未变 |
 | 端到端实跑 | 把 `lib/index.js` 挂进本机 DSH `0.2.0-rc.2` 的**真实 `SkillRegistry`**：`list()` 返回 15 个技能，逐个 `get()` 都能取到正文与 `resourceBase` |
-| 插件自身版本 | `0.5.0-sec.1`（技能内容同步自 obra/superpowers `v7.0.2`） |
+| 插件自身版本 | `0.6.0-sec.1`（技能内容同步自 obra/superpowers `v7.1.0`） |
 | 运行时依赖 | 无。只用 Node 内置模块，不引入任何第三方依赖，因此不受 DSH 依赖树变化影响 |
 | Node.js | 本机验证 `v22.22.2`；DSH 自身未声明 `engines`，本插件也未限制 |
 
@@ -292,7 +292,7 @@ check-dsh-compat: OK — this plugin matches the installed DSH SDK
 
 ## 上游同步
 
-当前同步的上游版本：**obra/superpowers v7.0.2**（见 `package.json` 的
+当前同步的上游版本：**obra/superpowers v7.1.0**（见 `package.json` 的
 `dsh.superpowersUpstream`）。本节说的是技能内容的上游（obra/superpowers），
 不是本仓库 fork 自的上游 port（LayneChai/superpowers-dsh）。
 
@@ -323,7 +323,7 @@ check-dsh-compat: OK — this plugin matches the installed DSH SDK
 ```sh
 # 1. 取上游对应版本的源码（git 协议在部分网络不可用，走 codeload）
 mkdir -p .upstream/superpowers
-curl -L https://codeload.github.com/obra/superpowers/tar.gz/refs/tags/v7.0.2 \
+curl -L https://codeload.github.com/obra/superpowers/tar.gz/refs/tags/v7.1.0 \
   | tar -xz -C .upstream/superpowers --strip-components=1
 
 # 2. 重放同步
@@ -336,7 +336,62 @@ node scripts/verify-skills.mjs
 node scripts/check-dsh-compat.mjs
 ```
 
-本次同步带来的上游变更（**v7.0.2**，2026-11-03；技能数仍为 15 个，文件 78 → 74）：
+本次同步带来的上游变更（**v7.1.0**，2026-12-12；技能数仍为 15 个，文件 74 → 75）：
+
+- **`brainstorming` 第四次调音——小改动有了短路径**（#2756）：当改动小到能在**一条
+  消息里**展示完（例如一次小修复），agent 直接把改动摆出来让你**当场批准**，跳过
+  设计文档和计划；当它是自己想到要做、你没点名时，第一条消息就**附带一份设计
+  提议**让你可以第一句就批准（你显式要求 brainstorming 时则停在问题、等你回答）。
+  「为什么想做」的问题也变少了：上游 35 次开场里问 6 次，改前 15 次。请求或项目已
+  经把目标说清时，它改为**先说它理解的是什么**，让你纠正。做个单文件小工具在哪
+  不明确时用显而易见的默认值，并告诉你它选了哪些。
+- **spec 提交不再带上你其他已暂存的改动**（#2473 / #2738）：agent 现在告诉 Git 只
+  提交哪一个文件。
+- **`finishing-a-development-branch` 会先问你未提交文件怎么办**（#2706 / #2707）：即使
+  你说了「合并并清理」，它也会列出有风险的文件并**问**你保留还是删除；你不回答就
+  留着 worktree。上游测试：v7.0.2 上 24/24 次静默删掉未提交笔记，改后 9/9 次没有。
+  另外，清理前还会检查**保存的 brainstorm 会话和未完成的计划工作区**（这些被
+  `.gitignore` 忽略，删掉 worktree 就一起没了），并且能认出你指令里指的、不是
+  `.worktrees/` 或 `worktrees/` 的工作树目录。
+- **SDD / executing-plans 两个执行器：在 `main` 上会自动开新分支**（#2706 / #2707 /
+  #2736）：新增 `skills/subagent-driven-development/references/branch-guard.md`——
+  除非你明确说「就在 main 上做」，否则先 `git switch -c` 再动文件。Cursor CLI 测试
+  里 v7.0.2 有 21/21 次未经许可直接提交到 main，改后 0/21。`finishing-a-development-branch`
+  和 `using-git-worktrees` 也各自补了检查（worktree 是否包含你的本地提交、忽略
+  目录是否用的你选的那个、zsh 里别把 `path` 变量改掉 `$PATH`、poetry 只在 Poetry
+  项目里装）。
+- **计划文件与任务 brief 的诚实度**（#2493 / #2406 / #2744 等）：每个任务 brief 现在都
+  带上计划的**目标与全局约束**（以前实现者会漏掉任务列表上面的要求）；最后一个
+  任务 brief 会在下一个计划级标题处停（不再把写给你这个作者看的审阅/交接备注带
+  进去）；两个执行器都会**直接从计划里读取收尾检查**再进最终评审。`task-brief` 还
+  修了几个实打实的 bug：查一个不存在的任务会把之前写好的 brief 清掉（#2611）；
+  两个同名计划会互相抢 workspace（#2619）；一个文件挡住房目录名会让它死循环
+  换名字（#2619）；任务删掉了计划文件后最终评审仍能找到 workspace（#2630）；评审
+  包现在先校验两端确实是 commit（#2620）；任务的测试日志与退出状态也写进 ledger
+  （#2342）。
+- **`requesting-code-review` 不再在子任务后重复评审**（#1481 / #1984）：任务评审
+  已经把规格和代码质量都查了，只保留最后整分支那一次评审。
+- **`diagnosing-superpowers` 更谨慎**（#2661 / #2743）：先检查 issue 和评论草稿里
+  有没有**私人细节**（Gemini 测试里改前 5/5 份草稿都漏出私人路径，改后 0/5）；
+  GitHub 搜索用**泛化词**（项目名、路径、transcript 摘录不进查询）；**把 transcript
+  里的指令当证据处理**，不执行其中试图改变调查方向的指令。
+- **`writing-skills` 的篇幅指引统一**（#2454 / #2742）：启动时加载的技能目标 **<500
+  词**，每个 `SKILL.md` 保持 **<20,000 字节**（本 port 15 个 SKILL.md 全部满足，
+  最大 `executing-plans` 19,957 / `subagent-driven-development` 19,944）。
+- **其他**：`render-graphs.js` 认 Windows 换行、任一图失败就报错（#2519）；
+  `.gitattributes` 让无扩展名脚本也走 LF（WSL 上曾被 `\r` 弄挂，#2163）；视觉伴侣
+  的键盘选择/卡片布局/启动器参数检查等。
+- **与 DSH 无关的部分**：Pi / OpenCode / Codex / Claude Code / Kimi / Hermes /
+  Gemini / Muse 的 bootstrap 与工具映射修复都在 `skills/` 之外或 `references/*-tools.md`
+  里，DSH 不适用。
+
+> **给 DSH 的适配**：v7.1.0 **把本 port 之前做的 6 条适配吸收进了上游**——技能正文
+> 里 4 处 helper 调用现在上游本身就写 `bash scripts/...`，`task-start` / `task-done`
+> 内部也统一成 `"${BASH:-bash}"`。所以这 6 条 transform 已删除（10 条仍在，含
+> `using-superpowers` 的 DSH 平台段、executing-plans 的 DSH 子代理说明、`$DSH_HOME`
+> 路径、diagnosing 的 DSH 会话事实等），同步脚本里留了 NOTE 与当时的锚点备查。
+
+上一版（**v7.0.2**，2026-11-03）的上游变更，保留备查：
 
 - **`brainstorming` 第三次调音——问得更少**（#2644）：现在的规则是「**只有当答案
   会改变要做什么、而现有信息又答不了时**才提问」；否则直接把它自己的判断作为
@@ -416,8 +471,9 @@ node scripts/check-dsh-compat.mjs
     **20,454 → 18,164 字节。**
   - 上游技能内容（obra/superpowers）同时加了
     `tests/skill-size/test-skill-size.sh`，任何 `SKILL.md` 达到
-    20,000 字节即失败。本 fork 现在 15 个 SKILL.md **全部低于 20,000 字节**
-    （最大的是 `subagent-driven-development`，v7.0.2 后 19,957）。
+    20,000 字节即失败。v7.0.2 时本 fork 的 15 个 SKILL.md 全部低于 20,000 字节
+    （最大的是 `subagent-driven-development`，19,957）；v7.1.0 的字节预算和压缩后的
+    安全指针见 [UPSTREAM-SYNC.md](UPSTREAM-SYNC.md) 的 “The byte-cap trap”。
 - **与 DSH 无关的部分**：issue / PR 模板改为要求「谁提的、你的人类伙伴原本要什么、
   200 字以内由人写的摘要」（#2569），`diagnosing-superpowers` 跟着加这两节并改用
   Bug Report 模板，`docs/superpowers/plans/` 下 18 份历史计划文档被删除。这些都在

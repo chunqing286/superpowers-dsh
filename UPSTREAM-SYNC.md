@@ -43,17 +43,17 @@ npm run verify                 # must print "verify-skills: OK"
 # re-check the SKILL.md byte cap — see "The byte-cap trap" below
 
 # Bump package.json "version" to <new upstream version>-sec.N
-# (e.g. upstream 0.5.0 -> 0.5.0-sec.1; re-syncing the same upstream
-#  version increments N: 0.5.0-sec.2, ...)
+# (e.g. upstream 0.6.0 -> 0.6.0-sec.1; re-syncing the same upstream
+#  version increments N: 0.6.0-sec.2, ...)
 
 # Update the docs (README sections, DEPLOY.md) to match the release BEFORE
 # publishing — docs land before the npm publish (see "Publish order").
 
 git add -A
 git commit -m "chore: sync upstream v<version> and publish @chunqing286/superpowers-dsh@<version>-sec.N"
-npm publish                  # prerequisites below
+npm publish --tag latest     # prerequisites below; prerelease needs explicit tag
 
-git tag sec-v<upstream version>-<N>        # e.g. sec-v0.5.0-1
+git tag sec-v<upstream version>-<N>        # e.g. sec-v0.6.0-1
 git push origin main                       # a merge is a fast-forward push
 git push origin main:local/security-audit
                                            # keep the mirror branch identical to main
@@ -65,7 +65,7 @@ dsh plugin --profile web add @chunqing286/superpowers-dsh@<version>-sec.N
 
 **`npm run verify` output.** The invariant is that the run prints
 `verify-skills: OK`. The counts are a snapshot, not an invariant: this
-release reports 15 skills registered, 80 files checked, and the next
+release reports 15 skills registered, 81 files checked, and the next
 upstream release will change both numbers.
 
 **`npm publish` prerequisites.** The package is owned by the npm account
@@ -73,7 +73,9 @@ upstream release will change both numbers.
 `chunqing286` — with publish rights for the `@chunqing286` scope, using the
 account's configured 2FA / automation token. `publishConfig.access =
 "public"` in `package.json` is what makes the scoped package public; no
-`--access public` flag is needed.
+`--access public` flag is needed. Because `-sec.N` is a semver prerelease,
+npm 11 refuses a bare `npm publish`; pass `--tag latest` explicitly so the
+new version becomes the channel's `latest` release.
 
 **Why merge, not rebase.** The fork's security commits span many files
 (see the delta below), so rebasing would re-resolve roughly the same
@@ -88,12 +90,12 @@ stop and investigate instead of forcing.)
 
 ## Resolving conflicts
 
-`git diff --stat v0.5.0..HEAD` shows the fork's **full delta** relative to
-the upstream port: 18 paths. Only the **ten files that already exist
+`git diff --stat v0.6.0..HEAD` shows the fork's **full delta** relative to
+the upstream port: 19 paths. Only the **ten files that already exist
 upstream** are conflict-bearing — **five upstream skill files** plus the
 **five more upstream files the fork modifies**, listed below. The other
-eight are fork-only
-additions (`DEPLOY.md`, `UPSTREAM-SYNC.md`, and the six new
+nine are fork-only
+additions (`.gitattributes`, `DEPLOY.md`, `UPSTREAM-SYNC.md`, and the six new
 `skills/subagent-driven-development/references/*.md` files); a file that
 exists only in the fork can never conflict. (An earlier version of this
 document listed only three skill files; that was wrong, and the correction
@@ -102,10 +104,12 @@ security review.)
 
 The five upstream skill files, each carrying a minimal security pointer:
 
-- `skills/subagent-driven-development/SKILL.md` — the security bullet
-  (constraints passed verbatim / `No security constraints bind this task.` /
-  pointers to `references/security-review-part.md` and
-  `references/security-loop.md`)
+- `skills/subagent-driven-development/SKILL.md` — a one-line security pointer
+  to `references/security-loop.md`. At upstream v0.6.0 the file is 19,944
+  bytes, leaving only 55 bytes under the cap, so this bullet is deliberately
+  compact. `security-loop.md` carries the binding rules, the dismissal
+  literal, and the pointer to `references/security-review-part.md`; never
+  drop the pointer to make room for anything else.
 - `skills/subagent-driven-development/task-reviewer-prompt.md` — the
   security-part pointer (`references/security-review-part.md`)
 - `skills/subagent-driven-development/references/final-review.md` — the
@@ -204,17 +208,25 @@ protect you here: the upstream port repo (LayneChai/superpowers-dsh) has no
 `tests/` directory, and this repo's `npm run verify` does **not** enforce
 the cap — so you must measure the file yourself.
 
-On the `v0.5.0` baseline, upstream's
-`skills/subagent-driven-development/SKILL.md` is **19,704 bytes**. The cap
-therefore leaves a budget of at most **295 bytes** for this fork's security
-bullet in that file. The fork's current version of the file measures
-**19,957 bytes — 42 bytes of budget left**. If upstream adds even one more
-line to this file, the security bullet has to be squeezed again.
+On the `v0.6.0` baseline, upstream's
+`skills/subagent-driven-development/SKILL.md` is **19,944 bytes**. The cap
+therefore leaves a budget of at most **55 bytes** for this fork's security
+bullet. The fork's one-line pointer is 52 bytes, so the file measures
+**19,996 bytes — 3 bytes of budget left**. Upstream's `executing-plans`
+skill is **19,957 bytes — 42 bytes of budget left**. Any further growth must
+be resolved by moving text into `references/`, never by dropping the
+security pointer.
+
+Line endings count too: a Windows CRLF checkout adds one byte per line and
+pushes both files over the cap. The fork's `.gitattributes` fixes text files
+to LF, so verify the checkout is not stale and keep it in place.
 
 After **every** upstream sync, re-measure:
 
 ```powershell
-(Get-Item skills\subagent-driven-development\SKILL.md).Length   # must be < 20000
+Get-ChildItem skills\*\SKILL.md |
+  Sort-Object Length -Descending |
+  Select-Object -First 5 FullName, Length   # every Length must be < 20000
 ```
 
 If it is at or over 20,000, re-squeeze the security bullet (shorten the
@@ -227,9 +239,10 @@ files, which have no cap) until the file is under the limit again.
   upstream version, increments on re-syncs of the same one).
 - Git tag: **`sec-v<upstream version>-<N>`**, mirroring the npm version.
 
-The current release is npm `0.5.0-sec.1`, tag **`sec-v0.5.0-1`**. (Earlier
-releases: `0.4.0-sec.3` / tag `sec-v0.4.0-3` — the last `0.4.0`-line
-version and this release's rollback target; `0.4.0-sec.2` activated but was
+The current release is npm `0.6.0-sec.1`, tag **`sec-v0.6.0-1`**. Earlier
+releases: `0.5.0-sec.1` / tag `sec-v0.5.0-1` — the previous release and this
+release's rollback target; `0.4.0-sec.3` / tag `sec-v0.4.0-3` — the last
+`0.4.0`-line version and the older fallback; `0.4.0-sec.2` activated but was
 superseded; the first release, `0.4.0-sec.1` / tag `sec-v0.4.0-1`, is
 deprecated: it installed but did not activate. Because the sync is a merge,
 history is never rewritten and **`sec-v0.4.0-3` therefore stays valid
@@ -239,7 +252,7 @@ forever**. The tag carries the counter because a counter-less
 ## Publish order
 
 Docs first, package second: update and commit the READMEs / DEPLOY.md /
-UPSTREAM-SYNC.md changes for a release **before** running `npm publish`.
+UPSTREAM-SYNC.md changes for a release **before** running `npm publish --tag latest`.
 Only the two READMEs ship in the npm tarball, so "the artifact matches the
 docs" means the **published README** matches the release; DEPLOY.md and
 UPSTREAM-SYNC.md live in the repository only and are versioned alongside in
@@ -276,3 +289,11 @@ tree finds no `## Security Constraints` section, no threat-model step, and
 no security-audit dimension anywhere (the word "security" appears only
 incidentally in unrelated prose). The fork therefore remains the security
 line, and **all four insertion points are retained** in this release.
+
+**Evaluation for v0.6.0 (done 2026-12-27, this sync):** upstream port
+v0.6.0 also ships **no security-audit capability** — a grep of its skill
+tree for the security-section markers, threat-modeler, and security-review
+files returns no matches. The fork remains the security line; all four
+insertion points are retained, with the SDD `SKILL.md` bullet compressed to
+a pointer so the file stays under the byte cap. Upstream's new `main`-branch
+guards and plan/brief changes were kept intact.

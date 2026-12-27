@@ -1,7 +1,7 @@
 {
   "name": "@chunqing286/superpowers-dsh",
   "description": "Superpowers for the DeepSeek Harness: TDD, debugging, planning, and collaboration skills adapted from obra/superpowers, with a security-audit dimension wired into the development loop",
-  "version": "0.5.0-sec.1",
+  "version": "0.6.0-sec.1",
   "private": false,
   "type": "module",
   "main": "lib/index.js",
@@ -48,6 +48,6 @@
     "bundle": {
       "patch": "./cordis.patch.yml"
     },
-    "superpowersUpstream": "v7.0.2"
+    "superpowersUpstream": "v7.1.0"
   }
 }
